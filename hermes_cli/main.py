@@ -9953,6 +9953,18 @@ def main():
         dest="json_output",
         help="Output structured JSON diagnostics summary (with secrets redacted)",
     )
+    doctor_parser.add_argument(
+        "--output",
+        dest="json_output_path",
+        metavar="PATH",
+        default=None,
+        help="With --json, write the JSON report to PATH instead of stdout",
+    )
+    doctor_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="With --json --output, overwrite PATH if it already exists",
+    )
     doctor_parser.set_defaults(func=cmd_doctor)
 
     # =========================================================================

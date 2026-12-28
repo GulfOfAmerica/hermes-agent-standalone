@@ -296,10 +296,24 @@ def _build_apikey_providers_list() -> list:
 def run_doctor(args):
     """Run diagnostic checks."""
     if getattr(args, "json_output", False):
-        from hermes_cli.doctor_json import emit_doctor_json
+        from hermes_cli.doctor_json import DoctorOutputExistsError, emit_doctor_json
 
-        emit_doctor_json()
+        output_path = getattr(args, "json_output_path", None)
+        try:
+            emit_doctor_json(
+                output_path=output_path,
+                force=bool(getattr(args, "force", False)),
+            )
+        except (DoctorOutputExistsError, FileNotFoundError, IsADirectoryError, PermissionError) as exc:
+            print(f"hermes doctor: {exc}", file=sys.stderr)
+            raise SystemExit(2)
+        if output_path:
+            print(f"Wrote doctor report to {output_path}")
         return
+
+    if getattr(args, "json_output_path", None):
+        print("hermes doctor: --output requires --json", file=sys.stderr)
+        raise SystemExit(2)
 
     should_fix = getattr(args, 'fix', False)
 

@@ -169,6 +169,10 @@ def tail_log(
         print(f"Unknown log: {log_name!r}. Available: {', '.join(sorted(LOG_FILES))}")
         sys.exit(1)
 
+    if num_lines < 1:
+        print(f"Invalid --lines value: {num_lines}. Must be a positive integer.")
+        sys.exit(2)
+
     log_path = get_hermes_home() / "logs" / filename
     if not log_path.exists():
         print(f"Log file not found: {log_path}")

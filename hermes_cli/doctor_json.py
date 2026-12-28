@@ -45,10 +45,27 @@ def _module_available(name: str) -> bool:
 
 
 def _hermes_version() -> str:
+    """Return the Hermes version, preferring the in-tree release version.
+
+    importlib.metadata reports whatever distribution happens to be
+    installed, which can be stale or a different checkout; the version
+    declared in hermes_cli matches the code that is actually running.
+    """
+    try:
+        from hermes_cli import __version__
+
+        if __version__:
+            return str(__version__)
+    except Exception:
+        pass
     try:
         return importlib.metadata.version("hermes-agent")
     except importlib.metadata.PackageNotFoundError:
         return "unknown"
+
+
+class DoctorOutputExistsError(FileExistsError):
+    """Raised when the doctor JSON output file exists and overwrite is not allowed."""
 
 
 def _resolve_hermes_home() -> Path:
@@ -162,12 +179,28 @@ def collect_doctor_summary(hermes_home: Path | None = None) -> dict[str, Any]:
     }
 
 
-def emit_doctor_json(output_path: str | None = None, hermes_home: Path | None = None) -> dict[str, Any]:
-    """Generate and print (or write) the structured JSON doctor summary."""
+def emit_doctor_json(
+    output_path: str | None = None,
+    hermes_home: Path | None = None,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Generate and print (or write) the structured JSON doctor summary.
+
+    When output_path is given and already exists, raise
+    DoctorOutputExistsError unless force is true, so an existing
+    report is never overwritten silently.
+    """
+    if output_path and not force and Path(output_path).exists():
+        raise DoctorOutputExistsError(
+            f"Output file already exists: {output_path} (use --force to overwrite)"
+        )
     summary = collect_doctor_summary(hermes_home=hermes_home)
     rendered = json.dumps(summary, indent=2, default=str) + "\n"
     if output_path:
-        Path(output_path).write_text(rendered, encoding="utf-8")
+        target = Path(output_path)
+        if target.parent and not target.parent.exists():
+            raise FileNotFoundError(f"Output directory does not exist: {target.parent}")
+        target.write_text(rendered, encoding="utf-8")
     else:
         print(rendered, end="")
     return summary
