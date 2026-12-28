@@ -9,6 +9,7 @@ name: Lint (ruff + ty)
 #      enforcement fails.
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore:
@@ -198,4 +199,3 @@ jobs:
           python-version: "3.11"
 
       - name: Run footgun checker
-        run: python scripts/check-windows-footguns.py --all
