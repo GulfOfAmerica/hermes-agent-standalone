@@ -112,7 +112,15 @@ def _stub_discord_permissions(monkeypatch):
         def __init__(self, value=0, **_):
             self.value = value
 
+    if not hasattr(discord, "__file__"):
+        orig = discord.__dict__.get("Permissions")
+        discord.Permissions = _Perm
+        yield
+        if orig is not None:
+            discord.Permissions = orig
+        return
     monkeypatch.setattr(discord, "Permissions", _Perm)
+    yield
 
 
 @pytest.fixture

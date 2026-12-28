@@ -31,11 +31,13 @@ def _ensure_discord_mock():
     """
     if "discord" in sys.modules and hasattr(sys.modules["discord"], "__file__"):
         sys.modules["discord"].AllowedMentions = _FakeAllowedMentions
+    if isinstance(getattr(sys.modules["discord"], "Intents", None), MagicMock):
+        sys.modules["discord"].Intents = SimpleNamespace(default=lambda: MagicMock())
         return
 
     if sys.modules.get("discord") is None:
         discord_mod = MagicMock()
-        discord_mod.Intents.default.return_value = MagicMock()
+        discord_mod.Intents = SimpleNamespace(default=lambda: MagicMock())
         discord_mod.Client = MagicMock
         discord_mod.File = MagicMock
         discord_mod.DMChannel = type("DMChannel", (), {})
@@ -78,6 +80,13 @@ def _speed_up_command_sync_mutation_pacing(monkeypatch):
         "_command_sync_mutation_interval_seconds",
         lambda self: 0.0,
     )
+    if discord_platform.discord is not None:
+        monkeypatch.setattr(
+            discord_platform.discord,
+            "AllowedMentions",
+            _FakeAllowedMentions,
+            raising=False,
+        )
 
 
 class FakeTree:

@@ -1066,6 +1066,15 @@ class TestGetServicePids:
 class TestFindGatewayPidsExclude:
     """find_gateway_pids respects exclude_pids."""
 
+    @pytest.fixture(autouse=True)
+    def _disable_proc_scan(self, monkeypatch):
+        real_isdir = gateway_cli.os.path.isdir
+        monkeypatch.setattr(
+            gateway_cli.os.path,
+            "isdir",
+            lambda p: False if str(p) == "/proc" else real_isdir(p),
+        )
+
     def test_excludes_specified_pids(self, monkeypatch):
         monkeypatch.setattr(gateway_cli, "is_windows", lambda: False)
 

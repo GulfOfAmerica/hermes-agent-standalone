@@ -17,7 +17,10 @@ from tests.gateway.restart_test_helpers import make_restart_runner, make_restart
 async def test_restart_command_while_busy_requests_drain_without_interrupt(monkeypatch):
     # Ensure INVOCATION_ID is NOT set — systemd sets this in service mode,
     # which changes the restart call signature.
+    from agent.i18n import reset_language_cache
     monkeypatch.delenv("INVOCATION_ID", raising=False)
+    monkeypatch.delenv("HERMES_LANGUAGE", raising=False)
+    reset_language_cache()
     runner, _adapter = make_restart_runner()
     runner.request_restart = MagicMock(return_value=True)
     event = MessageEvent(

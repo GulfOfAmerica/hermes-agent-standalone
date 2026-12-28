@@ -117,8 +117,6 @@ def _load_catalog(lang: str) -> dict[str, str]:
             raw = yaml.safe_load(f) or {}
     except Exception as exc:
         logger.warning("Failed to load i18n catalog %s: %s", path, exc)
-        with _catalog_lock:
-            _catalog_cache[lang] = {}
         return {}
 
     flat: dict[str, str] = {}
