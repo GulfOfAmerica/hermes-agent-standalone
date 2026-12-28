@@ -199,3 +199,4 @@ jobs:
           python-version: "3.11"
 
       - name: Run footgun checker
+        run: python scripts/check-windows-footguns.py --all
