@@ -81,3 +81,12 @@ def test_emit_doctor_json_to_file(monkeypatch, tmp_path):
     emit_doctor_json(output_path=str(out_file))
     payload = json.loads(out_file.read_text(encoding="utf-8"))
     assert payload["paths"]["hermes_home"] == str(tmp_path)
+
+def test_collect_doctor_summary_handles_stub_module_without_spec(monkeypatch, tmp_path):
+    import sys
+    import types
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setitem(sys.modules, "telegram", types.ModuleType("telegram"))
+    summary = collect_doctor_summary()
+    assert summary["packages"]["optional"]["telegram"] is True

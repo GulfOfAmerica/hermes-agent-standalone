@@ -33,6 +33,17 @@ _SECRET_VALUE_RE = re.compile(
 )
 
 
+
+def _module_available(name: str) -> bool:
+    """Check whether a module is importable, safely handling sys.modules stubs."""
+    if name in sys.modules:
+        return sys.modules[name] is not None
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError, AttributeError):
+        return False
+
+
 def _hermes_version() -> str:
     try:
         return importlib.metadata.version("hermes-agent")
@@ -94,12 +105,8 @@ def collect_doctor_summary(hermes_home: Path | None = None) -> dict[str, Any]:
     py_supported = py_info >= (3, 10)
     in_venv = sys.prefix != sys.base_prefix
 
-    required_pkgs = {
-        pkg: importlib.util.find_spec(pkg) is not None for pkg in REQUIRED_PACKAGES
-    }
-    optional_pkgs = {
-        pkg: importlib.util.find_spec(pkg) is not None for pkg in OPTIONAL_PACKAGES
-    }
+    required_pkgs = {pkg: _module_available(pkg) for pkg in REQUIRED_PACKAGES}
+    optional_pkgs = {pkg: _module_available(pkg) for pkg in OPTIONAL_PACKAGES}
 
     env_keys_configured = {
         var: bool(os.environ.get(var, "").strip()) for var in PROVIDER_ENV_VARS
