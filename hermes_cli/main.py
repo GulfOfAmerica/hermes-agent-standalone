@@ -9947,6 +9947,12 @@ def main():
     doctor_parser.add_argument(
         "--fix", action="store_true", help="Attempt to fix issues automatically"
     )
+    doctor_parser.add_argument(
+        "--json",
+        action="store_true",
+        dest="json_output",
+        help="Output structured JSON diagnostics summary (with secrets redacted)",
+    )
     doctor_parser.set_defaults(func=cmd_doctor)
 
     # =========================================================================

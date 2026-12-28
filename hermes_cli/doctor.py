@@ -295,6 +295,12 @@ def _build_apikey_providers_list() -> list:
 
 def run_doctor(args):
     """Run diagnostic checks."""
+    if getattr(args, "json_output", False):
+        from hermes_cli.doctor_json import emit_doctor_json
+
+        emit_doctor_json()
+        return
+
     should_fix = getattr(args, 'fix', False)
 
     # Doctor runs from the interactive CLI, so CLI-gated tool availability
