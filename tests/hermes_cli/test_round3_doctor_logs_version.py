@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_version_matches_latest_release():
-    assert hermes_cli.__version__ == "0.14.0"
+    assert hermes_cli.__version__ == "0.15.0"
     assert hermes_cli.__release_date__ == "2026.12.28"
 
 
@@ -35,7 +35,7 @@ def test_cli_version_flag_reports_release(tmp_path):
         timeout=120,
     )
     assert proc.returncode == 0, proc.stderr
-    assert "Hermes Agent v0.14.0 (2026.12.28)" in proc.stdout
+    assert "Hermes Agent v0.15.0 (2026.12.28)" in proc.stdout
 
 
 def test_doctor_json_version_uses_in_tree_version(monkeypatch, tmp_path):

@@ -6,9 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-28
+
 ### Changed
 
-- `hermes_cli.__version__` now reports `0.14.0` and `__release_date__` is `2026.12.28`, matching the latest `v0.14.0` release (previously `0.13.0` / `2026.5.7`). `hermes --version` therefore prints `Hermes Agent v0.14.0 (2026.12.28)`.
+- `hermes_cli.__version__` now reports `0.15.0` and `__release_date__` is `2026.12.28`, matching the v0.15.0 release (previously `0.14.0`). `hermes --version` therefore prints `Hermes Agent v0.15.0 (2026.12.28)`.
 - `hermes doctor --json` reports the in-tree version from `hermes_cli.__version__` instead of the installed distribution metadata, which could be stale or come from a different checkout. Installed metadata is still used as a fallback if the in-tree version is unavailable.
 - The version in `pyproject.toml` is unchanged (still `0.13.0`) because `uv.lock` is frozen and must not be modified.
 
