@@ -31,8 +31,8 @@ def _ensure_discord_mock():
     """
     if "discord" in sys.modules and hasattr(sys.modules["discord"], "__file__"):
         sys.modules["discord"].AllowedMentions = _FakeAllowedMentions
-    if isinstance(getattr(sys.modules["discord"], "Intents", None), MagicMock):
-        sys.modules["discord"].Intents = SimpleNamespace(default=lambda: MagicMock())
+        if isinstance(getattr(sys.modules["discord"], "Intents", None), MagicMock):
+            sys.modules["discord"].Intents = SimpleNamespace(default=lambda: MagicMock())
         return
 
     if sys.modules.get("discord") is None:
@@ -79,6 +79,12 @@ def _speed_up_command_sync_mutation_pacing(monkeypatch):
         DiscordAdapter,
         "_command_sync_mutation_interval_seconds",
         lambda self: 0.0,
+    )
+    monkeypatch.setattr(
+        discord_platform,
+        "Intents",
+        SimpleNamespace(default=lambda: MagicMock()),
+        raising=False,
     )
     if discord_platform.discord is not None:
         monkeypatch.setattr(
