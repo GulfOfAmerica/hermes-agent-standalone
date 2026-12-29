@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-28
+
 ### Fixed
 
 - `hermes logs` strips a leading UTF-8 byte-order mark from the log, so the mark is no longer printed and `--since` filters the first line correctly.
