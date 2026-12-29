@@ -10839,6 +10839,9 @@ Examples:
     )
     sessions_export.add_argument("--source", help="Filter by source")
     sessions_export.add_argument("--session-id", help="Export a specific session")
+    sessions_export.add_argument(
+        "--force", action="store_true", help="Overwrite the output file if it already exists"
+    )
 
     sessions_delete = sessions_subparsers.add_parser(
         "delete", help="Delete a specific session"
@@ -10903,6 +10906,10 @@ Examples:
         _source = getattr(args, "source", None)
         _exclude = None if _source else ["tool"]
 
+        if action in ("list", "browse") and getattr(args, "limit", 1) is not None and args.limit < 1:
+            print(f"Invalid --limit value: {args.limit}. Must be a positive integer.")
+            sys.exit(2)
+
         if action == "list":
             sessions = db.list_sessions_rich(
                 source=args.source, exclude_sources=_exclude, limit=args.limit
@@ -10933,6 +10940,17 @@ Examples:
                     print(f"{preview:<50} {last_active:<13} {s['source']:<6} {sid}")
 
         elif action == "export":
+            if args.output != "-":
+                out_path = Path(args.output)
+                if out_path.is_dir():
+                    print(f"Output path is a directory: {args.output}")
+                    sys.exit(2)
+                if out_path.exists() and not getattr(args, "force", False):
+                    print(
+                        f"Output file already exists: {args.output} "
+                        "(use --force to overwrite)"
+                    )
+                    sys.exit(2)
             if args.session_id:
                 resolved_session_id = db.resolve_session_id(args.session_id)
                 if not resolved_session_id:
@@ -10981,6 +10999,11 @@ Examples:
 
         elif action == "prune":
             days = args.older_than
+            if days < 0:
+                # A negative window puts the cutoff in the future, which would
+                # match every ended session.
+                print(f"Invalid --older-than value: {days}. Must be zero or a positive number of days.")
+                sys.exit(2)
             source_msg = f" from '{args.source}'" if args.source else ""
             if not args.yes:
                 if not _confirm_prompt(
@@ -11069,6 +11092,9 @@ Examples:
     )
 
     def cmd_insights(args):
+        if args.days < 1:
+            print(f"Invalid --days value: {args.days}. Must be a positive integer.")
+            sys.exit(2)
         try:
             from hermes_state import SessionDB
             from agent.insights import InsightsEngine

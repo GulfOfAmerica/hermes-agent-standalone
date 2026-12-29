@@ -179,6 +179,10 @@ def tail_log(
         print(f"(Logs are created when Hermes runs — try 'hermes chat' first)")
         sys.exit(1)
 
+    if log_path.is_dir():
+        print(f"Log path is a directory, not a file: {log_path}")
+        sys.exit(1)
+
     # Parse --since into a datetime cutoff
     since_dt = None
     if since:
@@ -279,6 +283,18 @@ def _read_tail(
         return _read_last_n_lines(path, num_lines)
 
 
+def _strip_leading_bom(lines: list) -> list:
+    """Drop a UTF-8 BOM decoded at the start of the first line.
+
+    A BOM would otherwise stop the first line from matching the timestamp
+    regex, so time filters such as --since would keep that line.
+    """
+    if lines and lines[0].startswith("﻿"):
+        lines = list(lines)
+        lines[0] = lines[0].lstrip("﻿")
+    return lines
+
+
 def _read_last_n_lines(path: Path, n: int) -> list:
     """Efficiently read the last N lines from a file.
 
@@ -294,7 +310,7 @@ def _read_last_n_lines(path: Path, n: int) -> list:
         if size <= 1_048_576:
             with open(path, "r", encoding="utf-8", errors="replace") as f:
                 all_lines = f.readlines()
-            return all_lines[-n:]
+            return _strip_leading_bom(all_lines[-n:])
 
         # For large files, read chunks from the end.
         with open(path, "rb") as f:
@@ -326,13 +342,13 @@ def _read_last_n_lines(path: Path, n: int) -> list:
                     decoded.append(raw.decode("utf-8", errors="replace") + "\n")
                 except Exception:
                     decoded.append(raw.decode("latin-1") + "\n")
-            return decoded[-n:]
+            return _strip_leading_bom(decoded[-n:])
 
     except Exception:
         # Fallback: read entire file
         with open(path, "r", encoding="utf-8", errors="replace") as f:
             all_lines = f.readlines()
-        return all_lines[-n:]
+        return _strip_leading_bom(all_lines[-n:])
 
 
 def _follow_log(

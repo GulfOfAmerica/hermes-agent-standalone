@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `hermes logs` strips a leading UTF-8 byte-order mark from the log, so the mark is no longer printed and `--since` filters the first line correctly.
+- `hermes logs` exits with code 1 and a clear error when the log path is a directory, instead of raising a traceback.
+
+### Added
+
+- `hermes sessions export FILE --force` allows overwriting an existing export file.
+
+### Behavior changes
+
+- `hermes sessions export FILE` refuses to overwrite an existing file and exits with code 2 unless `--force` is given. A directory given as the output path is also rejected with exit code 2. Writing to stdout with `-` is unchanged.
+- `hermes insights --days` and `hermes sessions list` / `hermes sessions browse --limit` reject values below 1 with exit code 2.
+- `hermes sessions prune --older-than` rejects negative values with exit code 2 instead of matching every ended session. Zero is still allowed.
+
 ## [0.15.0] - 2026-12-28
 
 ### Changed
